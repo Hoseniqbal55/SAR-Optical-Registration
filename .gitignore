@@ -1,0 +1,8 @@
+# results and temporary files (do not upload)
+*.asv
+*.mat~
+results/
+GT_Evaluation*/
+export/
+*.png
+!figures/example*.png
