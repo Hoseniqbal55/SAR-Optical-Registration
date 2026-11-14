@@ -21,6 +21,7 @@ functions/        the proposed method (main entry point: phaseCoherenceRegistrat
 evaluation/       ground-truth evaluation, second validation set, experiments E1/E2
 figures/          script that produces Figs. 2-5 of the paper from the result files
 pairlists/        the exact validation and test pairs with their ground-truth affine transformations
+paper_results/    summary tables of the results reported in the paper (Tables 4-9)
 baselines/        wrappers only - the baseline codes must be downloaded from their authors (see below)
 demo_register_pair.m   register one image pair
 ```
@@ -48,6 +49,7 @@ ground-truth transformation of each pair (seeds 2026 and 2027). Set the dataset 
 3. Run `evaluation/Evaluate_Val2.m` (second validation set, Table 8).
 4. Run `evaluation/E2_ransac_iterations.m` (Table 9).
 5. Run `figures/make_all_figures.m` (Figs. 2-5).
+6. The numbers reported in the paper can be checked directly in `paper_results/` without rerunning the code.
 
 ## Baselines
 RIFT, RIFT2, OS-SIFT, MS-HLMO and HOPC are run with the authors' public code (download from the original
