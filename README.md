@@ -8,7 +8,7 @@ MATLAB implementation and evaluation code for the paper
 The method is training-free and runs on a CPU. It estimates a global affine transformation between a SAR and an
 optical image in four stages: (1) log-Gabor decomposition, stability-weighted phase coherence and Harris keypoints;
 (2) hybrid MIM + spectral-graph descriptor and matching; (3) guided expansion and confidence-guided RANSAC;
-(4) descriptor re-anchoring.
+(4) (4) progressive descriptor refinement, which re-estimates the final transformation from descriptor matches selected through shrinking gates (8, 5, 3 px).
 
 ## Requirements
 - MATLAB R2023b or later (tested on R2023b)
