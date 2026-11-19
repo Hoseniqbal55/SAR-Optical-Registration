@@ -1,4 +1,4 @@
-# SAR-Optical Image Registration with Phase-Coherence Weighting and Descriptor Re-Anchoring
+# SAR-Optical Image Registration with Phase-Coherence Weighting and Progressive Descriptor Refinement
 
 MATLAB implementation and evaluation code for the paper
 
