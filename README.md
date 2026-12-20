@@ -1,61 +1,93 @@
-# SAR-Optical Image Registration with Phase-Coherence Weighting and Progressive Descriptor Refinement
+# SAR-Optical Image Registration via Cross-Modal Phase Coherence and Progressive Descriptor Refinement
 
 MATLAB implementation and evaluation code for the paper
 
-> I. Hosen, X. Shi, Z. U. Rehman, "SAR-Optical Image Registration via Stability Weighted Phase Coherence and
-> Spectral Graph Matching", *Multimedia Tools and Applications* (under review).
+> I. Hosen, X. Shi, Z. U. Rehman, "SAR-Optical Image Registration via Cross-Modal Phase Coherence and
+> Progressive Descriptor Refinement", *Multimedia Tools and Applications* (under review).
 
 The method is training-free and runs on a CPU. It estimates a global affine transformation between a SAR and an
-optical image in four stages: (1) log-Gabor decomposition, stability-weighted phase coherence and Harris keypoints;
-(2) hybrid MIM + spectral-graph descriptor and matching; (3) guided expansion and confidence-guided RANSAC;
-(4) (4) progressive descriptor refinement, which re-estimates the final transformation from descriptor matches selected through shrinking gates (8, 5, 3 px).
+optical image in five stages:
+
+1. log-Gabor decomposition, stability-weighted phase coherence within each image, Harris keypoints;
+2. hybrid MIM + spectral-graph descriptor and matching (plus the three nearest optical descriptors per SAR keypoint);
+3. degeneracy-guarded one-to-one rough consensus, guided expansion and confidence-guided RANSAC;
+4. progressive descriptor refinement (shrinking gates of 8, 5 and 3 px);
+5. fine alignment: every correspondence is moved to the maximum of the **cross-modal phase coherence** between
+   the log-Gabor phases of the SAR and the optical image (33 x 33 window, search +-3 px, sub-pixel parabola),
+   and the affine transformation is re-estimated (RANSAC, 1.5 px, at least 20 inliers).
 
 ## Requirements
-- MATLAB R2023b or later (tested on R2023b)
+- MATLAB R2024a (also runs on R2023b)
 - Image Processing Toolbox, Computer Vision Toolbox, Statistics and Machine Learning Toolbox
 - No GPU and no training data are needed
-
-## Repository structure
-```
-functions/        the proposed method (main entry point: phaseCoherenceRegistration.m)
-evaluation/       ground-truth evaluation, second validation set, experiments E1/E2
-figures/          script that produces Figs. 2-5 of the paper from the result files
-pairlists/        the exact validation and test pairs with their ground-truth affine transformations
-paper_results/    summary tables of the results reported in the paper (Tables 4-9)
-baselines/        wrappers only - the baseline codes must be downloaded from their authors (see below)
-demo_register_pair.m   register one image pair
-```
 
 ## Quick start
 ```matlab
 addpath(genpath('functions'));
 Is = imread('sar.png');  Io = imread('optical.png');
-prm = struct('useHarris', true, 'expandRadius', 2, 'alpha', 0.35, 'beta', 0.65, 'tauW', 0.30, 'inlierThresh', 3.0);
-r = phaseCoherenceRegistration(Is, Io, prm);
-disp(r.tform.A)          % estimated affine transformation (SAR -> optical)
+r = registerSAROptical(Is, Io);      % final method, parameters of Table 2
+disp(r.tform.A)                      % estimated affine transformation (SAR -> optical)
 ```
 or run `demo_register_pair.m`.
 
-## Datasets
-The five benchmarks are public and are **not** redistributed here:
-sar2opt, SEN1-2, WHU-SEN-City, and the GF3 and Radarsat subsets of 3MOS (see the references in Section 3.1.1 of the paper).
-`pairlists/PairList.mat` and `pairlists/PairList2.mat` list the pairs used in the paper together with the random affine
-ground-truth transformation of each pair (seeds 2026 and 2027). Set the dataset root folder at the top of
-`evaluation/Evaluate_GT.m` (variable `cfg.baseDir`) before running.
+## Repository structure
+```
+functions/            the method. Entry point: registerSAROptical.m (final method, Stages 1-5),
+                      which calls phaseCoherenceRegistrationE11.m; fineSimilarity.m and
+                      crossModalCoherence.m compute the cross-modal phase coherence (Eqns. 15-17)
+evaluation/           first-round evaluation: Evaluate_GT.m (test pairs, baselines), Evaluate_Val2.m,
+                      E2_ransac_iterations.m, run_dl_matchers.py
+evaluation/revision2/ experiments of the second revision (E3-E24), see the table below
+figures/              figure scripts and the figures of the paper
+pairlists/            the exact pairs used in the paper with their ground-truth affine transformations
+paper_results/        summary tables (xlsx) of the experiments reported in the paper
+baselines/            wrappers only - the baseline codes must be downloaded from their authors (see below)
+demo_register_pair.m  register one image pair
+```
 
-## Reproducing the results
-1. Download the datasets and set `cfg.baseDir` in `evaluation/Evaluate_GT.m`.
-2. Run `evaluation/Evaluate_GT.m` (test set, Tables 4, 5 and 7).
-3. Run `evaluation/Evaluate_Val2.m` (second validation set, Table 8).
-4. Run `evaluation/E2_ransac_iterations.m` (Table 9).
-5. Run `figures/make_all_figures.m` (Figs. 2-5).
-6. The numbers reported in the paper can be checked directly in `paper_results/` without rerunning the code.
+## Pair lists (pairlists/)
+| File | Pairs | Use in the paper |
+|---|---|---|
+| `PairList.mat` | 30 validation + 120 test (seed 2026) | parameter selection; Tables 4, 5, 7, 9, 10 |
+| `PairList2.mat` | 100 (seed 2027) | second validation set, Table 8; refinement test of E23 |
+| `PairListSEN.mat` | 150 SEN1-2 pairs (seed 2030), disjoint from the above | exact-ground-truth set, Table 11; choice of the Stage 5 window |
+| `PairListOS.mat` | 424 OSdataset test-split pairs (seed 2028) | held-out evaluation, Table 12 |
+
+Each entry contains the image names and the random affine ground-truth transformation of the pair.
+
+## Experiments of the second revision (evaluation/revision2/)
+| Script | Content | Paper |
+|---|---|---|
+| `E8_guarded_rough_ransac.m` | guarded one-to-one rough consensus, top-3 candidates (decided on validation pairs) | Sec. 2.5, Table 10 |
+| `E9_fine_alignment.m` | fine alignment, first version, on the test pairs | Table 10 |
+| `E10_osdataset_heldout.m` | frozen method and all baselines on 424 OSdataset pairs; test-pair runs of the final method and of the deep-learning baselines | Tables 4, 5, 12 |
+| `E11_phase_coherence_localization.m` | localization analysis on 100 OSdataset validation-split pairs (no change to the method) | Sec. 3.1.1 |
+| `E12_localisation_aligned_data.m` | choice of the Stage 5 window and its adoption on 150 SEN1-2 pairs (rules fixed in advance) | Sec. 2.7.5 |
+| `E18_phase_properties.m` | verification of Propositions 1 and 3 | Sec. 3.7, Table 13, Fig. 6 |
+| `E19_ablation_phase.m` | five criteria of the fine alignment on the same Stage 4 estimates | Sec. 3.3.3, Table 11 |
+| `E20_tables_test120.m` | collects all results on the 120 test pairs | Tables 4, 5, 10 |
+| `E21_figures.m` | Fig. 3 | Fig. 3 |
+| `E22_final_ablation.m` | single-variable ablation of the final method (A1-A9); \|NCC\| and mutual information as fine-alignment criteria | Sec. 3.3.1, Table 7, Table 11, Fig. 4 |
+| `E23_cmpc_vs_mi.m` | four predictions fixed in advance (`E23_predictions.txt`): cross-modal coherence vs. mutual information at correspondence level and in the pipeline; progressive refinement on the second validation set | Sec. 3.3.1, 3.3.3, 3.7, Table 13, Fig. 6 |
+| `E24_warp_magnitude.m` | success rate against the size of the synthetic warp (existing results only) | Sec. 4.3, Fig. 7 |
+| `fix_fig_E23_profiles.m`, `fix_fig_E24_warp.m` | Figs. 6 and 7 from the saved E23 and E24 results | Figs. 6, 7 |
+
+E22 and E23 call `phaseCoherenceRegistrationE22.m` and `fineSimilarity2.m` (in `functions/`), which add the |NCC| and mutual-information criteria; the method itself is unchanged. `paper_results/revision2/E23_predictions.txt` records the E23 predictions with the time they were written, before any E23 result existed.
+
+E3-E7 and E13-E16 are earlier diagnostic experiments of the revision (reliability of the per-image coherence,
+hypothesis selection, OS-SIFT behaviour); they are included for completeness. All scripts start with a
+configuration block: set the dataset folder (`cfg.baseDir`) and the working folder before running. Every script
+saves each pair result separately and can be stopped and restarted.
+
+## Datasets
+The benchmarks are public and are **not** redistributed here: sar2opt, SEN1-2, WHU-SEN-City, the GF3 and
+Radarsat subsets of 3MOS, and OSdataset (see Section 3.1.1 of the paper for the references).
 
 ## Baselines
 RIFT, RIFT2, OS-SIFT, MS-HLMO and HOPC are run with the authors' public code (download from the original
 repositories cited in the paper); `baselines/` contains only our wrappers and the common RANSAC estimator.
 The deep-learning baselines (ReDFeat, LoFTR, XoFTR, MINIMA-RoMa) were run with the official pretrained weights
-using `evaluation/run_dl_matchers.py` on Google Colab (NVIDIA Tesla T4).
+on Google Colab (NVIDIA Tesla T4).
 
 ## Citation
 Please cite the paper if you use this code (citation will be updated after publication).
