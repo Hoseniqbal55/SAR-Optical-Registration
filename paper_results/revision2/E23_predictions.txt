@@ -1,0 +1,6 @@
+E23 predictions, written 19-Dec-2026 16:05:29, before any E23 result existed.
+P1 T3 (fine detail inverted): CMPC score at true correspondences drops less than MI and |NCC|; AUC(CMPC) > AUC(MI).
+P2 Smaller window: AUC (part A) and SR3 (part C) of MI decrease more than those of CMPC.
+P3 CMPC localizes more precisely than MI: smaller localization error (part A), smaller RMSE on pairs both register (part B).
+P4 Removing progressive refinement lowers SR3; primary test exact McNemar on pooled test120 + val2 (220 pairs).
+All results are reported whichever way they go. Nothing changes the method.
