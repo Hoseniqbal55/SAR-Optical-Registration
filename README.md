@@ -37,7 +37,7 @@ functions/            the method. Entry point: registerSAROptical.m (final metho
                       crossModalCoherence.m compute the cross-modal phase coherence (Eqns. 15-17)
 evaluation/           first-round evaluation: Evaluate_GT.m (test pairs, baselines), Evaluate_Val2.m,
                       E2_ransac_iterations.m, run_dl_matchers.py
-evaluation/revision2/ experiments of the second revision (E3-E24), see the table below
+evaluation/revision2/ experiments of the second revision (E3-E25), see the table below
 figures/              figure scripts and the figures of the paper
 pairlists/            the exact pairs used in the paper with their ground-truth affine transformations
 paper_results/        summary tables (xlsx) of the experiments reported in the paper
@@ -50,7 +50,8 @@ demo_register_pair.m  register one image pair
 |---|---|---|
 | `PairList.mat` | 30 validation + 120 test (seed 2026) | parameter selection; Tables 4, 5, 7, 9, 10 |
 | `PairList2.mat` | 100 (seed 2027) | second validation set, Table 8; refinement test of E23 |
-| `PairListSEN.mat` | 150 SEN1-2 pairs (seed 2030), disjoint from the above | exact-ground-truth set, Table 11; choice of the Stage 5 window |
+| `PairListSEN.mat` | 150 SEN1-2 pairs (seed 2030), disjoint from the above | development set of Stage 5, Table 11; choice of the Stage 5 window |
+| `PairListFresh.mat` | 150 further SEN1-2 pairs, disjoint from all others | confirmation set of Stage 5, Table 11; used for no design decision |
 | `PairListOS.mat` | 424 OSdataset test-split pairs (seed 2028) | held-out evaluation, Table 12 |
 
 Each entry contains the image names and the random affine ground-truth transformation of the pair.
@@ -70,6 +71,7 @@ Each entry contains the image names and the random affine ground-truth transform
 | `E22_final_ablation.m` | single-variable ablation of the final method (A1-A9); \|NCC\| and mutual information as fine-alignment criteria | Sec. 3.3.1, Table 7, Table 11, Fig. 4 |
 | `E23_cmpc_vs_mi.m` | four predictions fixed in advance (`E23_predictions.txt`): cross-modal coherence vs. mutual information at correspondence level and in the pipeline; progressive refinement on the second validation set | Sec. 3.3.1, 3.3.3, 3.7, Table 13, Fig. 6 |
 | `E24_warp_magnitude.m` | success rate against the size of the synthetic warp (existing results only) | Sec. 4.3, Fig. 7 |
+| `E25_final_checks.m` | confirmation of Stage 5 on 150 new SEN1-2 pairs; split variants A5a, A5b, A8a, A8b; parameter sweeps of the final method; misalignment of the original pairs; spatial overlap; checks of the propositions | Sec. 3.1.2, 3.3.1, 3.3.3, 3.4, 3.7; Tables 7, 11; Figs. 4, 5 |
 | `fix_fig_E23_profiles.m`, `fix_fig_E24_warp.m` | Figs. 6 and 7 from the saved E23 and E24 results | Figs. 6, 7 |
 
 E22 and E23 call `phaseCoherenceRegistrationE22.m` and `fineSimilarity2.m` (in `functions/`), which add the |NCC| and mutual-information criteria; the method itself is unchanged. `paper_results/revision2/E23_predictions.txt` records the E23 predictions with the time they were written, before any E23 result existed.
@@ -82,6 +84,8 @@ saves each pair result separately and can be stopped and restarted.
 ## Datasets
 The benchmarks are public and are **not** redistributed here: sar2opt, SEN1-2, WHU-SEN-City, the GF3 and
 Radarsat subsets of 3MOS, and OSdataset (see Section 3.1.1 of the paper for the references).
+The SEN1-2, WHU-SEN-City and OSdataset images were taken from the SOPatch collection
+(Xu et al. 2023, https://doi.org/10.1016/j.jag.2023.103433).
 
 ## Baselines
 RIFT, RIFT2, OS-SIFT, MS-HLMO and HOPC are run with the authors' public code (download from the original
