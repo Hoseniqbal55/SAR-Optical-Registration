@@ -1,0 +1,18 @@
+E25 predictions and decision rules, written 25-Dec-2026 19:33:51, before any E25 result existed.
+METHOD: frozen. No E25 result changes a parameter or a component.
+size   : a set is called 2x upsampled if the median ratio rho = Ehf(I)/Ehf(up2(down2(I))) is below 1.5,
+         native if above 3, otherwise inconclusive (Ehf = share of spectral power at 0.25-0.5 cycles/px).
+         Nearest-neighbour upsampling if the share of equal 2x2 blocks exceeds 0.5.
+overlap: two images overlap if their phase-correlation peak exceeds tau = 0.5 x median peak of synthetic
+         10%-overlap controls (and at least 3 x the median peak of one image against all others). Every flagged pair is
+         reported; no earlier result is removed or recomputed.
+align  : the offset of an original pair is counted only if the final method and the MI estimate agree within
+         1 px. The term exact ground truth is not used in the revised paper; the SEN1-2 reference is described
+         by the measured median and 90th percentile of these offsets.
+fresh  : P1 (primary, single test, not adjusted): Stage 5 with CMPC raises SR3 over no fine alignment
+         (exact McNemar, two-sided, 0.05). P2: CMPC and MI do not differ significantly. P3: CMPC registers at
+         least as many pairs as |NCC|. P2 and P3 with Holm adjustment over the three comparisons with CMPC.
+split  : no direction predicted. The four single-change variants are added to Table 7; Holm adjustment over
+         all 13 comparisons with FULL.
+sens   : no parameter is changed whatever the result; Fig. 5 is replaced by the final-configuration sweeps.
+All results are reported whichever way they go.
