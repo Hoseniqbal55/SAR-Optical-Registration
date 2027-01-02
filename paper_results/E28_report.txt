@@ -1,0 +1,63 @@
+validation  LoFTR        A  SR3   0.8 SR5   6.9 SR10  16.2
+validation  LoFTR        B  SR3   4.6 SR5  13.8 SR10  23.8
+            LoFTR        selected: B
+validation  XoFTR        A  SR3  15.4 SR5  23.1 SR10  30.8
+validation  XoFTR        B  SR3  16.2 SR5  28.5 SR10  40.0
+            XoFTR        selected: B
+validation  ReDFeat      A  SR3  13.8 SR5  28.5 SR10  47.7
+validation  ReDFeat      B  SR3  13.1 SR5  24.6 SR10  44.6
+            ReDFeat      selected: A
+validation  MINIMA-RoMa  A  SR3  36.9 SR5  48.5 SR10  62.3
+validation  MINIMA-RoMa  B  SR3  40.0 SR5  50.0 SR10  63.1
+            MINIMA-RoMa  selected: B
+
+================ new ================
+method         N    SR3    SR5   SR10   medRMSE      NCM      CMR     time  SR3 ref/other, p     SR5 ref/other, p
+Proposed     300   26.0   41.3   62.7      6.63     70.3     27.3     24.1                       
+LoFTR        300    0.3    1.0   12.7     68.24      1.1      8.1      0.2  78/1 p=2.647e-22     122/1 p=2.332e-35
+XoFTR        300    7.0   12.0   22.7     43.23      8.8     19.9      0.4  62/5 p=1.42e-13      95/7 p=7.85e-21
+ReDFeat      300   18.7   26.7   36.3       Inf     13.2     34.1      0.2  44/22 p=0.00921      59/15 p=2.553e-07
+MINIMA-RoMa   300   19.7   27.7   41.3     15.79    587.4     28.7      5.6  44/25 p=0.02949      57/16 p=1.526e-06
+
+--- per scene, SR3/SR5/SR10 (%) ---
+group                 N        Proposed           LoFTR           XoFTR         ReDFeat     MINIMA-RoMa
+desert               30        13/23/37           0/0/0           0/0/0           3/3/7           3/3/7
+plain                45        18/22/49           0/0/9           0/0/7          4/9/18         7/11/29
+rural                60        28/42/65          0/0/13        12/18/25        25/35/42        23/35/55
+urban                60        25/43/67          0/3/12        12/23/37        32/40/47        40/48/57
+water                30        30/47/63          3/3/30        17/17/40        13/20/43        13/20/37
+hills                30        47/80/97          0/0/20         7/17/37        37/57/67        33/50/63
+mountain             30        37/60/87          0/0/10          0/3/17        13/23/40        10/20/23
+frozen               15          0/0/13           0/0/7           0/0/0           0/0/7          0/0/33
+
+--- per satellite, SR3/SR5/SR10 (%) ---
+group                 N        Proposed           LoFTR           XoFTR         ReDFeat     MINIMA-RoMa
+ALOS                 15         7/20/40           0/0/0           0/0/0           7/7/7          7/7/13
+GF3                  60         3/18/38          0/0/25          0/2/20          0/3/15          0/3/23
+RCM                  45         2/16/51           0/0/4           2/4/9          2/2/11          0/7/24
+Radarsat             60        25/57/87          0/3/15         8/18/32        33/48/55        47/57/70
+SEN                 120        49/57/70          1/1/10        12/18/28        28/39/51        25/36/46
+
+================ t120 ================
+method         N    SR3    SR5   SR10   medRMSE      NCM      CMR     time  SR3 ref/other, p     SR5 ref/other, p
+Proposed     120   31.7   52.5   79.2      4.55    113.6     34.5     28.4                       
+LoFTR        120    5.8   10.0   25.0     57.77      6.4     17.1      0.4  34/3 p=1.233e-07     53/2 p=8.554e-14
+XoFTR        120   19.2   32.5   44.2     15.57     51.9     30.1      0.6  21/6 p=0.005925      32/8 p=0.0001822
+ReDFeat      120   12.5   35.0   50.8      8.84     23.2     37.2      0.7  28/5 p=6.619e-05     31/10 p=0.00145
+MINIMA-RoMa   120   45.0   57.5   71.7      3.44   1550.3     47.5      6.3  8/24 p=0.007         11/17 p=0.3449
+
+--- per dataset, SR3/SR5/SR10 (%) ---
+group                 N        Proposed           LoFTR           XoFTR         ReDFeat     MINIMA-RoMa
+sar2opt              24        25/42/62          8/8/17        17/33/42        21/42/58        46/54/71
+SEN1-2               24       83/96/100         4/12/33        29/38/67         0/25/42        83/83/92
+WHU-SEN-City         24        25/62/92        17/25/50        46/75/88        12/58/83        29/79/96
+GF3                  24         0/17/67          0/4/17           0/0/4           0/0/8          0/0/12
+Radarsat             24        25/46/75           0/0/8         4/17/21        29/50/62        67/71/88
+
+================ os ================
+method         N    SR3    SR5   SR10   medRMSE      NCM      CMR     time  SR3 ref/other, p     SR5 ref/other, p
+Proposed     424   20.8   60.6   92.5      4.36    148.1     38.2     40.7                       
+LoFTR        424    0.0    0.9    7.1    149.69      0.5      5.4      0.4  88/0 p=6.462e-27     253/0 p=1.382e-76
+XoFTR        424   17.9   46.5   71.0      5.41     51.8     42.1      0.8  63/51 p=0.3029       106/46 p=1.257e-06
+ReDFeat      424   24.1   60.8   84.9      4.36     51.2     47.9      1.0  51/65 p=0.2273       62/63 p=1
+MINIMA-RoMa   424   45.5   72.2   95.0      3.23   1691.7     54.8      5.9  26/131 p=4.668e-18   36/85 p=9.815e-06
