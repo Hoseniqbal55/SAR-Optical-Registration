@@ -1,8 +1,15 @@
 function r = runOSSIFTWrapper(Is, Io, ~)
-% OS-SIFT (Xiang et al., TGRS 2018), official code.
+% OS-SIFT (Xiang et al., TGRS 2018), official code.   CORRECTED VERSION (E26, 28 Dec 2026)
 % Requires: addpath(genpath('G:\Comparisons_Pilot_Test\Datasets\All codes\2.OS-SIFT\OS-SIFT-main'))
-% Feature extraction and matching (CSC2) as in the official code / your batch script.
-% CMR clamping is REMOVED; the final model comes from commonRansac like all methods.
+%
+% CORRECTION. CSC2(im1,im2,des1,loc1,des2,loc2) returns [model, rmse, cf1, cf2], where cf1 are
+% points of im1 and cf2 are points of im2. The call below passes SAR as im1 and optical as im2,
+% so the 3rd output holds the SAR points and the 4th the optical points. The earlier wrapper
+% (and the original batch script) read them the other way round, so the estimated transformation
+% mapped optical -> SAR while the ground truth maps SAR -> optical.
+%
+% Also returned: ratioPts1/ratioPts2 = matches after the 0.95 ratio test of CSC2, before its
+% own outlier removal (used in E26 to compare the estimators on equal terms).
 ims = toGray01(Is); imo = toGray01(Io);
 [h, w] = size(ims);
 P.sigma = 2; P.ratio = 2^(1/3); P.d = 0.04; P.d_SH = 1e-6; P.ratio_test = 0.95;
@@ -13,25 +20,35 @@ ims = prepSar(ims); imo = prepOpt(imo);
 ko = find_scale_extreme(ho, P.d_SH, P.sigma, P.ratio, go, ao);
 ks = find_scale_extreme(hs, P.d_SH, P.sigma, P.ratio, gs, as);
 ko = topk(ko, P.maxk); ks = topk(ks, P.maxk);
-r = struct('kp1', [], 'kp2', []);
+r = struct('kp1', [], 'kp2', [], 'ratioPts1', [], 'ratioPts2', []);
 if isempty(ko) || isempty(ks), r = commonRansac([], [], r); return; end
 [dO, lO] = calc_descriptors_parallel(go, ao, ko);
 [dS, lS] = calc_descriptors_parallel(gs, as, ks);
 kpO = lO(:,1:2); kpS = lS(:,1:2);
 r.kp1 = kpS; r.kp2 = kpO;
-% OS-SIFT's own matching stage (CSC2, as in the official code and your batch
-% script). Plain nearest-neighbour matching of OS-SIFT descriptors is NOT how the
-% method matches and gives almost only wrong matches (tested: 2 of 285 correct).
+[i1, i2] = ratioMatches(dS, dO, P.ratio_test);
+r.ratioPts1 = kpS(i1,:); r.ratioPts2 = kpO(i2,:);
 imS = im2uint8(toGray01(Is)); imO = im2uint8(toGray01(Io));
 m1 = []; m2 = [];
 try
-    [~, ~, mO, mS] = CSC2(imS, imO, dS, kpS, dO, kpO);
+    [~, ~, mS, mO] = CSC2(imS, imO, dS, kpS, dO, kpO);     % <-- corrected order: SAR first, optical second
     close all force;
     if ~isempty(mS), m1 = mS(:,1:2); m2 = mO(:,1:2); end
 catch
     close all force;
 end
 r = commonRansac(m1, m2, r);
+end
+function [i1, i2] = ratioMatches(d1, d2, ratio)
+% same criterion as in CSC2: angle to the nearest descriptor < ratio * angle to the second
+i1 = zeros(0,1); i2 = zeros(0,1); d2t = d2';
+for a = 1:500:size(d1,1)
+    q = a:min(a+499, size(d1,1));
+    ang = real(acos(min(1, max(-1, d1(q,:) * d2t))));
+    [v, ix] = sort(ang, 2);
+    ok = v(:,1) < ratio * v(:,2);
+    q = q(:); i1 = [i1; q(ok)]; i2 = [i2; ix(ok,1)]; %#ok<AGROW>
+end
 end
 function k = topk(k, n)
 if size(k,1) > n, [~, i] = sort(k(:,6), 'descend'); k = k(i(1:n),:); end
