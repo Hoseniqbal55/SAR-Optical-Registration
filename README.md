@@ -38,9 +38,14 @@ functions/            the method. Entry point: registerSAROptical.m (final metho
 evaluation/           first-round evaluation: Evaluate_GT.m (test pairs, baselines), Evaluate_Val2.m,
                       E2_ransac_iterations.m, run_dl_matchers.py
 evaluation/revision2/ experiments of the second revision (E3-E25), see the table below
+evaluation/E26_recheck_baselines.m, evaluation/E27_final_experiments.m
+                      final evaluation of the third revision (E26-E28), see below
+evaluation/deep_learning/
+                      Colab scripts of the deep-learning baselines used in E26-E28
 figures/              figure scripts and the figures of the paper
 pairlists/            the exact pairs used in the paper with their ground-truth affine transformations
-paper_results/        summary tables (xlsx) of the experiments reported in the paper
+paper_results/        summary tables (xlsx) of the experiments reported in the paper;
+                      paper_results/revision3/ holds the final results (E26-E28)
 baselines/            wrappers only - the baseline codes must be downloaded from their authors (see below)
 demo_register_pair.m  register one image pair
 ```
@@ -53,6 +58,7 @@ demo_register_pair.m  register one image pair
 | `PairListSEN.mat` | 150 SEN1-2 pairs (seed 2030), disjoint from the above | development set of Stage 5, Table 11; choice of the Stage 5 window |
 | `PairListFresh.mat` | 150 further SEN1-2 pairs, disjoint from all others | confirmation set of Stage 5, Table 11; used for no design decision |
 | `PairListOS.mat` | 424 OSdataset test-split pairs (seed 2028) | held-out evaluation, Table 12 |
+| `E27_pairs_3MOS.csv` | 300 3MOS pairs: 15 from the official test split of each of the 20 satellite/scene groups, fixed seed, no pair used before | evaluation on new sensors and scenes, Sec. 3.8, Tables 14, 15 |
 
 Each entry contains the image names and the random affine ground-truth transformation of the pair.
 
@@ -81,9 +87,30 @@ hypothesis selection, OS-SIFT behaviour); they are included for completeness. Al
 configuration block: set the dataset folder (`cfg.baseDir`) and the working folder before running. Every script
 saves each pair result separately and can be stopped and restarted.
 
+## Final evaluation of the third revision (E26-E28)
+| Script | Content | Paper |
+|---|---|---|
+| `evaluation/E26_recheck_baselines.m` | check of all baseline implementations on the 130 validation pairs only: order of the returned matches, self-test on an optical image and its warped copy, choice of the estimator of each baseline by a rule fixed before the run | Sec. 3.1.3 |
+| `evaluation/E27_final_experiments.m` | frozen final method and the five conventional baselines (corrected code) on the 120 test pairs, the 300 3MOS pairs and the 424 OSdataset pairs; strict ablation of the guards; Stage 5 criteria on OSdataset | Sec. 3.1.3, 3.3.1, 3.3.3, 3.8; Tables 4, 5, 7, 11, 12, 14, 15 |
+| `evaluation/deep_learning/run_redfeat_E26.py` | ReDFeat with the corrected branch order on the 120 test pairs and the 424 OSdataset pairs (Google Colab) | Tables 4, 5, 12 |
+| `evaluation/deep_learning/run_redfeat_E27.py` | the same for the 300 3MOS pairs and the 130 validation pairs | Tables 14, 15 |
+| `evaluation/deep_learning/run_dl_E27.py` | LoFTR, XoFTR and MINIMA-RoMa on the 300 3MOS pairs and the 130 validation pairs; uses the matcher functions of `run_dl_E10.py` (same folder) | Tables 14, 15 |
+
+E27 uses `functions/phaseCoherenceRegistrationE27.m` (the final method with switches for the ablation only) and
+`baselines/guardedRansac.m` (the guarded consensus of Stage 3, applied to the baselines when E26 selected it).
+The protocol of E27 is written to `E27_protocol.txt` before any result is computed.
+The results are in `paper_results/revision3/` (`E27_results.mat`, `E28_results.mat` and the text reports
+`E26_report.txt`, `E27_report.txt`, `E28_report.txt`); every number of Tables 4, 5, 12, 14 and 15 can be
+recomputed from the two `.mat` files.
+
+**Corrections.** `baselines/runOSSIFTWrapper.m` was corrected in E26 (the order of the returned optical and
+SAR matches), and ReDFeat is now run with the branch order of the authors' code (optical image to branch 1, SAR image
+to branch 2) and the authors' evaluation settings.
+All affected baseline results were recomputed (Sec. 3.1.3).
+
 ## Datasets
 The benchmarks are public and are **not** redistributed here: sar2opt, SEN1-2, WHU-SEN-City, the GF3 and
-Radarsat subsets of 3MOS, and OSdataset (see Section 3.1.1 of the paper for the references).
+Radarsat subsets of 3MOS (and 300 further 3MOS pairs, Sec. 3.8), and OSdataset (see Section 3.1.1 of the paper for the references).
 The SEN1-2, WHU-SEN-City and OSdataset images were taken from the SOPatch collection
 (Xu et al. 2023, https://doi.org/10.1016/j.jag.2023.103433).
 
@@ -91,7 +118,9 @@ The SEN1-2, WHU-SEN-City and OSdataset images were taken from the SOPatch collec
 RIFT, RIFT2, OS-SIFT, MS-HLMO and HOPC are run with the authors' public code (download from the original
 repositories cited in the paper); `baselines/` contains only our wrappers and the common RANSAC estimator.
 The deep-learning baselines (ReDFeat, LoFTR, XoFTR, MINIMA-RoMa) were run with the official pretrained weights
-on Google Colab (NVIDIA Tesla T4).
+on Google Colab (NVIDIA Tesla T4). The OS-SIFT wrapper and the ReDFeat scripts in this repository are the
+corrected versions used for the results of the revised paper. The Colab scripts write the raw
+correspondences; MATLAB applies the estimator selected in E26 to them.
 
 ## Citation
 Please cite the paper if you use this code (citation will be updated after publication).
